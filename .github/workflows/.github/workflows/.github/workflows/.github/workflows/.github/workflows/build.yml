@@ -1,0 +1,50 @@
+package com.pcsim;
+
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemGroups;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.hit.BlockHitResult;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.World;
+
+public class PCSim implements ModInitializer {
+
+    public static final Item CPU = new Item(new Item.Settings());
+
+    public static final Block PC = new Block(AbstractBlock.Settings.create().strength(3.0f)) {
+        @Override
+        public ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, Hand hand, BlockHitResult hit) {
+            if (!world.isClient) {
+                player.sendMessage(Text.literal("PC Simulator OS v0.1 загружена... Готово!").formatted(Formatting.GREEN), false);
+            }
+            return ActionResult.SUCCESS;
+        }
+    };
+
+    public static final Item PC_ITEM = new BlockItem(PC, new Item.Settings());
+
+    @Override
+    public void onInitialize() {
+        Registry.register(Registries.ITEM, new Identifier("pcsim", "cpu"), CPU);
+        Registry.register(Registries.BLOCK, new Identifier("pcsim", "pc"), PC);
+        Registry.register(Registries.ITEM, new Identifier("pcsim", "pc"), PC_ITEM);
+
+        ItemGroupEvents.modifyEntriesEvent(ItemGroups.REDSTONE).register(content -> {
+            content.add(CPU);
+            content.add(PC_ITEM);
+        });
+    }
+}
